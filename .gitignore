@@ -1,0 +1,9 @@
+.venv/
+__pycache__/
+.pytest_cache/
+
+slides/
+extracted_text/
+uploads/
+tmp_smoke/
+

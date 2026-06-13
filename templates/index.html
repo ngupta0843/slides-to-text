@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Slide Text Extractor</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+  </head>
+  <body>
+    <main class="shell">
+      <section class="panel">
+        <div class="heading">
+          <p class="eyebrow">PDF slideshow text extraction</p>
+          <h1>Slide Text Extractor</h1>
+          <p class="summary">
+            Upload individual PDFs or a folder of slideshow PDFs. The app writes one
+            text file per deck, named from the first slide title when possible.
+          </p>
+        </div>
+
+        <form class="upload-form" action="{{ url_for('extract') }}" method="post" enctype="multipart/form-data">
+          <label class="dropzone">
+            <span>Select PDF files</span>
+            <input
+              type="file"
+              name="pdfs"
+              accept="application/pdf,.pdf"
+              multiple
+            >
+          </label>
+
+          <label class="dropzone">
+            <span>Select a slides folder</span>
+            <input
+              type="file"
+              name="pdfs"
+              accept="application/pdf,.pdf"
+              multiple
+              webkitdirectory
+              directory
+            >
+          </label>
+
+          <label class="toggle">
+            <input type="checkbox" name="ocr">
+            <span>Try OCR for scanned/image-only slides</span>
+          </label>
+
+          <button type="submit">Extract text</button>
+        </form>
+
+        {% if error %}
+          <p class="error">{{ error }}</p>
+        {% endif %}
+      </section>
+
+      {% if results is not none %}
+        <section class="results">
+          <div class="results-header">
+            <h2>Results</h2>
+            {% if results %}
+              <a class="download" href="{{ url_for('download', relative_zip_path=zip_path) }}">Download all .txt files</a>
+            {% endif %}
+          </div>
+
+          {% if results %}
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>PDF</th>
+                    <th>Title</th>
+                    <th>Output</th>
+                    <th>Slides</th>
+                    <th>Characters</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {% for result in results %}
+                    <tr>
+                      <td>{{ result.source_pdf.name }}</td>
+                      <td>{{ result.title }}</td>
+                      <td>{{ result.output_file.name }}</td>
+                      <td>{{ result.page_count }}</td>
+                      <td>{{ result.char_count }}</td>
+                    </tr>
+                    {% if result.warning %}
+                      <tr class="warning-row">
+                        <td colspan="5">{{ result.warning }}</td>
+                      </tr>
+                    {% endif %}
+                  {% endfor %}
+                </tbody>
+              </table>
+            </div>
+          {% else %}
+            <p class="empty">No text files were generated.</p>
+          {% endif %}
+        </section>
+      {% endif %}
+    </main>
+  </body>
+</html>
